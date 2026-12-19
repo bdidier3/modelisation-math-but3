@@ -23,14 +23,13 @@ questions :
 **Les données** : le jeu *Breast Cancer Wisconsin* (569 tumeurs, 30 mesures par tumeur,
 bénigne ou maligne). Il est déjà inclus dans scikit-learn, donc pas de téléchargement.
 J'utilise scikit-learn seulement pour **charger** les données et pour **comparer** mon
-résultat à la fin (partie 8). Tout le reste, je l'ai codé.
+résultat à la fin (partie 8). Tout le reste est codé à la main, sans bibliothèque toute faite.
 
 ## Lancer le projet
 
 ```bash
-pip install -r ../requirements.txt
-cd projet
-python3 experiences.py      # ça prend environ 1 min 30, les graphiques vont dans figures/
+pip install -r requirements.txt     # depuis la racine du dépôt
+python archive/projet_logistique/experiences.py   # environ 1 min 30, les graphiques vont dans figures/
 ```
 
 ## Les fichiers
@@ -240,10 +239,8 @@ réglage : scikit-learn minimise ½‖w‖² + C × (somme des pertes), et moi m
 
 ## Utilisation de l'IA
 
-J'ai utilisé Claude Code (Anthropic) pour m'aider à écrire le code et une première version
-de ce README.
+J'ai utilisé Claude Code (Anthropic) pour écrire la plus grande partie du code et ce README.
 
-**À compléter par moi** : ce que j'ai vérifié moi-même, ce que j'ai changé, ce que j'ai
-compris ou pas. Par exemple : relancer `experiences.py` et vérifier les chiffres, refaire à
-la main le calcul du gradient et de C = 1/(nλ), expliquer avec mes mots pourquoi
-softplus'(0) sortait à 0.
+Ce projet est une **première idée que je n'ai pas gardée** : j'ai choisi de faire ParkRank
+(dossier `projet/`) à la place. Je l'ai laissé ici pour montrer la piste explorée, mais je
+ne l'ai pas retravaillé, et ce n'est pas lui qu'il faut noter.

@@ -375,7 +375,8 @@ couvrants. J'ai vérifié que 397 d'entre eux (81 %) mènent à des culs-de-sac 
 il n'y a aucune boucle.
 
 **Temps de calcul** sur des graphes aléatoires plans jusqu'à 100 000 points : les trois
-méthodes ont une pente log-log entre 1,07 et 1,17, donc presque linéaire. C'est cohérent
+méthodes ont une pente log-log entre 1,05 et 1,25 (ça bouge un peu d'un lancement à
+l'autre, ce sont des temps mesurés), donc presque linéaire. C'est cohérent
 avec O(m log m) pour Kruskal et O(m log n) pour Prim, car le log ajoute juste un peu de
 pente. Mon Kruskal est plus rapide que networkx parce que je trie avec numpy, alors que la
 boucle union-find reste en Python.
@@ -457,7 +458,8 @@ N πᵢ = μᵢ, donc la première à saturer est celle qui a le plus petit μ�
 c'est Volo da Vinci (450 p/h) puis Matterhorn-Blitz (960 p/h), vers N ≈ 14 000 tours par
 heure. Pour Matterhorn-Blitz ça colle (20 min d'attente, beaucoup pour son débit). Mais
 juste après vient Tower Tow, qui a 1 minute d'attente en vrai : mon modèle lui donne trop
-de visiteurs parce qu'il est près de l'entrée et d'autres attractions.
+de visiteurs parce qu'il est entouré d'autres attractions (ici, les visiteurs partent de
+n'importe où : l'entrée ne joue pas).
 
 **Ce que j'en retiens** : le débit est important, mais on ne peut pas juste diviser une
 demande approximative par le débit. Il faudrait connaître la **vraie** demande de chaque
