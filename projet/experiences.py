@@ -19,8 +19,8 @@ from scipy.sparse.linalg import eigsh
 from scipy.stats import kendalltau, spearmanr
 
 from arbres import graphe_aleatoire_plan, kruskal, prim
-from donnees import (ENTREE_HOTELS, PART_HOTELS, ZONE_ENTREE, charger_attractions, charger_debits,
-                     charger_reseau, distances_a_pied, en_metres, zones)
+from donnees import (ENTREE_HOTELS, ENTREE_PRINCIPALE, PART_HOTELS, charger_attractions, charger_debits,
+                     charger_reseau, distances_a_pied, en_metres)
 from markov import (distance_variation_totale, loi_stationnaire, modele_gravite,
                     normaliser_lignes, pagerank, pagerank_systeme)
 
@@ -76,7 +76,9 @@ def partie_0():
           f"{max(a.ecart_accroche for a in attractions):.0f} m")
     print(f"distance à pied entre deux attractions : moyenne {D[np.triu_indices(n_attr, 1)].mean():.0f} m, "
           f"max {D.max():.0f} m")
-    print(f"attraction la plus proche de l'entrée principale ({ZONE_ENTREE}) : {noms[attr_entree]}")
+    print(f"attraction la plus proche de l'entrée principale : {noms[attr_entree]} "
+          f"(à {np.linalg.norm(attractions[attr_entree].xy - pos_principale):.0f} m à vol d'oiseau, "
+          f"point de chemin à {np.linalg.norm(reseau.xy[noeud_entree] - pos_principale):.0f} m)")
     print(f"attraction la plus proche de l'entrée des hôtels (quartier espagnol) : {noms[attr_hotels]} "
           f"| {D[attr_entree, attr_hotels]:.0f} m à pied entre les deux | "
           f"part des visiteurs par l'entrée des hôtels (hypothèse) : {PART_HOTELS:.0%}")
@@ -543,10 +545,10 @@ if __name__ == "__main__":
     noms = [court(a.nom) for a in attractions]
     n_attr = len(attractions)
     attractivite = np.array([ATTRACTIVITE[c] for c in categories])
-    pos_zones = zones()
-    # L'entrée : le point de chemin et l'attraction les plus proches de la zone Deutschland.
-    noeud_entree = int(np.argmin(np.linalg.norm(reseau.xy - pos_zones[ZONE_ENTREE], axis=1)))
-    attr_entree = int(np.argmin([np.linalg.norm(a.xy - pos_zones[ZONE_ENTREE]) for a in attractions]))
+    # Les entrées : le point de chemin et l'attraction les plus proches de chaque entrée.
+    pos_principale = np.array(en_metres(*ENTREE_PRINCIPALE))
+    noeud_entree = int(np.argmin(np.linalg.norm(reseau.xy - pos_principale, axis=1)))
+    attr_entree = int(np.argmin([np.linalg.norm(a.xy - pos_principale) for a in attractions]))
     # L'entrée des hôtels (quartier espagnol), réservée aux clients des hôtels du parc.
     pos_hotels = np.array(en_metres(*ENTREE_HOTELS))
     noeud_hotels = int(np.argmin(np.linalg.norm(reseau.xy - pos_hotels, axis=1)))

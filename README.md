@@ -38,4 +38,4 @@ Les graphiques sont enregistrés dans `tp/figures/` et `projet/figures/`.
 
 ## Auteur
 
-Baptiste DIDIER, BUT3 Informatique. Travail **individuel** : j'ai fait seul les TP et le projet.
+Baptiste DIDIER, BUT3 Informatique, groupe de TP **B1**. Travail **individuel** : j'ai fait seul les TP et le projet.

@@ -77,9 +77,11 @@ ATTRACTIONS = {
     "Tower Tow": (["Tower Tow"], "enfants"),
 }
 
-# Le point « entrée principale » : je prends la zone Deutschland, qui est à côté de
-# l'entrée du parc. À vérifier sur le plan officiel.
-ZONE_ENTREE = "Deutschland"
+# L'entrée principale : les caisses (« Kasse/Haupteingang ») à côté de la gare EP-Express
+# « Alexanderplatz », sur le chemin qui vient de la fontaine Brunnen der Begegnung. J'ai pointé
+# l'entrée moi-même sur une carte, puis j'ai relevé ses coordonnées sur openstreetmap.org.
+# (Avant, je prenais la zone Deutschland d'OpenStreetMap, environ 145 m plus à l'est.)
+ENTREE_PRINCIPALE = (48.268837, 7.721774)   # (latitude, longitude)
 
 # La deuxième entrée : l'entrée des hôtels, dans le quartier espagnol, juste au nord de
 # l'hôtel Castillo Alcazar. Elle n'est utilisée QUE par les clients des hôtels du parc, donc

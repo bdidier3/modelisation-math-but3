@@ -182,52 +182,55 @@ plus grosses attentes du parc). C'est la même limite que dans la partie 2 : le 
 connaît pas la « vraie » attractivité de chaque attraction, seulement sa catégorie et sa
 position.
 
-**L'effet des entrées.** Europa-Park a **deux entrées** : l'entrée principale (au nord, zone
-Deutschland), et l'entrée des hôtels, dans le quartier espagnol (au sud, juste au nord de
-l'hôtel Castillo Alcazar, à 765 m à pied). L'entrée des hôtels n'est utilisée **que par les
+**L'effet des entrées.** Europa-Park a **deux entrées** : l'entrée principale (au nord, aux
+caisses à côté de la gare EP-Express « Alexanderplatz »), et l'entrée des hôtels, dans le
+quartier espagnol (au sud, juste au nord de l'hôtel Castillo Alcazar, à 845 m à pied). L'entrée des hôtels n'est utilisée **que par les
 clients des hôtels du parc**, donc par une petite partie des visiteurs. Je ne connais pas
 cette part : je prends 10 % comme hypothèse de référence, et je la fais varier de 0 à 30 %.
 Les visiteurs « réapparaissent » aux entrées (vecteur de personnalisation) au lieu de
 n'importe où.
 
-OpenStreetMap ne contient pas les portes d'entrée. J'ai donc pointé l'entrée des hôtels
-moi-même sur une carte, et je l'ai convertie en latitude/longitude en calant la carte sur
-4 attractions connues (écart de 2 à 4 m après calage).
+Mon export OpenStreetMap ne contient pas les portes d'entrée. J'ai donc pointé **les deux
+entrées moi-même sur une carte**. Pour l'entrée principale, j'ai relevé ses coordonnées sur
+openstreetmap.org. Pour l'entrée des hôtels, j'ai calé la carte sur 4 attractions connues
+(écart de 2 à 4 m après calage).
 
 | Part par l'entrée des hôtels | Masse des 5 attractions près de l'entrée principale | Masse des 5 près de l'entrée des hôtels | ρ avec l'attente |
 |---|---|---|---|
-| (sans entrée : uniforme) | 9,5 % | 10,0 % | +0,49 (p = 0,002) |
-| 0 % (une seule entrée) | 26,5 % | 4,0 % | +0,16 (p = 0,35) |
-| 5 % | 25,4 % | 5,5 % | +0,15 (p = 0,36) |
-| **10 % (référence)** | **24,3 %** | **6,9 %** | **+0,17 (p = 0,30)** |
-| 20 % | 22,1 % | 9,8 % | +0,27 (p = 0,10) |
-| 30 % | 19,9 % | 12,7 % | +0,34 (p = 0,04) |
+| (sans entrée : uniforme) | 10,4 % | 10,0 % | +0,49 (p = 0,002) |
+| 0 % (une seule entrée) | 27,7 % | 3,8 % | +0,12 (p = 0,48) |
+| 5 % | 26,6 % | 5,2 % | +0,11 (p = 0,50) |
+| **10 % (référence)** | **25,5 %** | **6,7 %** | **+0,17 (p = 0,31)** |
+| 20 % | 23,2 % | 9,6 % | +0,23 (p = 0,16) |
+| 30 % | 20,9 % | 12,5 % | +0,28 (p = 0,09) |
 
 ![entrées](figures/3_entrees.png)
 
-Les 5 attractions près de l'entrée principale sont Volo da Vinci, Jim Knopf, Castello dei
-Medici, Euro-Tower et Dancing Dingie. Près de l'entrée des hôtels : Kolumbusjolle,
+Les 5 attractions près de l'entrée principale sont Castello dei Medici, Volo da Vinci,
+Jim Knopf, Euro-Tower et Madame Freudenreich. Près de l'entrée des hôtels : Kolumbusjolle,
 Glückspilz, Alpenexpress Enzian, Tiroler Wildwasserbahn et la grande roue. Dans les deux
 cas, ce sont des attractions calmes, familiales ou pour enfants, où on attend peu.
 
 Ce que j'en retiens :
 
 - **Les entrées comptent beaucoup** : avec une seule entrée, les 5 attractions voisines
-  passent de 9,5 % à 26,5 % de la masse. La partie 5 montre que les visiteurs n'oublient
+  passent de 10,4 % à 27,7 % de la masse. La partie 5 montre que les visiteurs n'oublient
   jamais vraiment par où ils sont entrés.
-- **Une seule entrée, c'est le pire modèle** pour prédire les attentes (ρ = +0,16) : il
+- **Une seule entrée, c'est le pire modèle** pour prédire les attentes (ρ = +0,12) : il
   envoie beaucoup de monde vers des attractions calmes, juste parce qu'elles sont près de
   l'entrée.
 - **Avec ma part de référence (10 %, qui reste une hypothèse), l'entrée des hôtels ne change
-  presque rien** (+0,17, pas significatif). Il faut monter à 20 ou 30 % pour voir
-  un effet, et même là on reste loin du modèle uniforme (+0,49). Je ne choisis pas la part qui
+  presque rien** (+0,17, pas significatif). Même à 30 %, l'effet reste faible (+0,28,
+  p = 0,09), et on reste loin du modèle uniforme (+0,49). Je ne choisis pas la part qui
   donne la meilleure corrélation : ce serait régler le modèle pour coller aux données, comme
   pour s dans la partie 8.
-- **La position exacte compte.** Dans une première version, j'avais mis l'entrée des hôtels
-  au centre de la zone Spanien d'OpenStreetMap, seulement 69 m plus loin. Les 5 attractions
-  voisines n'étaient plus les mêmes (Atlantica et WODAN au lieu de Glückspilz et
-  Alpenexpress), et le ρ à 10 % passait de +0,17 à +0,24. Le modèle de gravité est très
-  sensible à la position des points de départ, à cause de la portée de 150 m.
+- **La position exacte compte.** Dans une première version, les entrées étaient au centre
+  des zones Deutschland et Spanien d'OpenStreetMap. L'entrée des hôtels était seulement 69 m
+  plus loin, mais les 5 attractions voisines n'étaient plus les mêmes (Atlantica et WODAN au
+  lieu de Glückspilz et Alpenexpress), et le ρ à 10 % valait +0,24 au lieu de +0,17. Pour
+  l'entrée principale (145 m d'écart), le ρ avec une seule entrée est passé de +0,16 à
+  +0,12. Le modèle de gravité est très sensible à la position des points de départ, à cause
+  de la portée de 150 m.
 - Comme ces visiteurs sont des clients des hôtels, ils ne ressemblent sûrement pas au
   visiteur moyen (souvent plusieurs jours, souvent en famille ?). Mon modèle leur donne les
   mêmes goûts que les autres : c'est une limite.
@@ -275,7 +278,7 @@ choses :
   (1 − d) × le nombre moyen de visites, à 10⁻¹³ près.
 
 Le visiteur n'a pas le même parcours selon son entrée. Venu par l'entrée principale, il fait
-le plus souvent Volo da Vinci (1,19 fois), Swiss Bob Run et Matterhorn-Blitz (0,5 fois).
+le plus souvent Castello dei Medici (1,09 fois), Matterhorn-Blitz et Swiss Bob Run (0,5 fois).
 Venu par l'entrée des hôtels : Kolumbusjolle (1,11 fois), Glückspilz (0,42) et Alpenexpress
 Enzian (0,34). Le « plus de 1 fois » vient de mon modèle : je fais commencer le visiteur **sur**
 l'attraction la plus proche de l'entrée, donc elle compte toujours comme une visite.
@@ -291,7 +294,7 @@ constante magique, il a un sens concret ici.
 |---|---|---|
 | Attractions, départ par l'entrée principale | 0,795 | 16 attractions pour être à moins de 1 % de la loi stationnaire |
 | Attractions, départ par l'entrée des hôtels | 0,795 | 19 attractions |
-| Attractions, départ par les deux entrées (10 % hôtels) | 0,795 | 14 attractions |
+| Attractions, départ par les deux entrées (10 % hôtels) | 0,795 | 15 attractions |
 | Chemins (marche au hasard paresseuse) | 0,999972 | environ 36 000 pas, soit **114 km** de marche |
 
 ![mélange](figures/5_melange.png)
@@ -303,7 +306,7 @@ itérée du TP1, vue autrement : la 2ᵉ valeur propre décide de la vitesse.
 λ₂ ne dépend pas du point de départ : les trois courbes ont la même pente. Le départ ne
 change que le **point de départ de la droite**. L'entrée des hôtels est au bord du parc, donc
 plus loin de « l'équilibre », et il faut 19 attractions au lieu de 16. Partir des deux
-entrées à la fois aide un peu (14) : le mélange de départ ressemble déjà plus à la loi
+entrées à la fois aide un peu (15) : le mélange de départ ressemble déjà plus à la loi
 stationnaire.
 
 **Ce qui est intéressant, c'est de comparer à la vraie vie** : il faut 16 attractions pour
@@ -472,7 +475,7 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
 2. **La marche au hasard sur les chemins mesure le dessin de la carte**, pas la géographie
    (π = degré / 2m, et le degré dépend du nombre de points mis dans les virages).
 3. **Le d de PageRank a un sens concret** : 1/(1 − d) attractions par visiteur.
-4. **Les entrées comptent** : une seule entrée donne le pire modèle (ρ = +0,16). L'entrée des
+4. **Les entrées comptent** : une seule entrée donne le pire modèle (ρ = +0,12). L'entrée des
    hôtels, réservée aux clients des hôtels, ne change presque rien à 10 %, et le
    résultat est très sensible à sa position exacte.
 5. **La loi stationnaire décrit un visiteur éternel** : un vrai visiteur fait environ 7
@@ -493,10 +496,8 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
   serait de la triche avec seulement 38 attractions.
 - **La portée de 150 m** n'est pas mesurée, et le tableau de la partie 2 montre que le
   résultat en dépend.
-- **L'entrée principale** est placée sur la zone Deutschland d'OpenStreetMap, car l'export ne
-  contient pas les portes. C'est à vérifier sur le plan officiel. L'entrée des hôtels, elle,
-  a été pointée à la main sur une carte (précision de quelques mètres), et la partie 3
-  montre que quelques dizaines de mètres changent déjà les résultats.
+- **Les deux entrées** ont été pointées à la main sur une carte (précision de quelques
+  mètres). La partie 3 montre que quelques dizaines de mètres changent déjà les résultats.
 - **La part de visiteurs par l'entrée des hôtels (10 %)** est une hypothèse. Il faudrait la
   calculer avec le nombre de chambres des hôtels du parc, leur taux de remplissage et la
   fréquentation du parc. Je montre l'effet de 0 à 30 %. Les clients des hôtels ont aussi les
@@ -519,15 +520,44 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
 
 ## Utilisation de l'IA
 
-J'ai utilisé Claude Code (Anthropic) pour m'aider à écrire le code et une première version
-de ce README. **L'idée de la deuxième entrée (celle des hôtels, dans le quartier espagnol,
-seulement pour les clients des hôtels) vient de moi** : je l'ai demandée après la première
-version, qui n'avait qu'une entrée, et j'ai pointé moi-même sa position exacte sur une carte. Je l'ai aussi utilisé pour une relecture finale par rapport aux consignes
-d'évaluation, qui a corrigé : la lecture des fichiers en UTF-8 (sous Windows, 5 attractions
-n'étaient pas reconnues), les chemins des figures, l'ajout des p-values, et une erreur de
-comptage dans ce README (10 attractions « sensations », pas 12).
+J'ai utilisé **Claude Code** (Anthropic) tout au long du projet. Je préfère dire clairement
+qui a fait quoi.
 
-**À compléter par moi** : ce que j'ai vérifié moi-même, ce que j'ai changé, ce que j'ai
-compris ou contesté. Par exemple : vérifier la correspondance des noms d'attractions et les
-catégories, vérifier la position de l'entrée sur le plan officiel, refaire à la main la
-preuve de κ₁ = (1 + d)/(1 − d), expliquer avec mes mots pourquoi la panne vide le quartier.
+**Ce que l'IA a fait**
+
+- Elle a écrit la plus grande partie du code (`donnees.py`, `markov.py`, `arbres.py`,
+  `experiences.py`) et une première version de ce README.
+- Elle a fait une relecture par rapport aux consignes d'évaluation du module. Cette relecture
+  a trouvé et corrigé :
+  - un bug sous Windows : les fichiers n'étaient pas lus en UTF-8, donc 5 attractions avec
+    des accents n'étaient pas reconnues (33 au lieu de 38), et le script plantait en
+    affichant π ;
+  - les chemins des figures (le script ne marchait que depuis le dossier `projet/`) ;
+  - une erreur dans ce README (10 attractions « sensations », pas 12) et une valeur qui ne
+    correspondait pas à ce que le code affiche (+0,81, pas +0,84) ;
+  - il manquait les p-values, que j'ai fait ajouter.
+
+**Ce que j'ai fait moi-même**
+
+- **J'ai fait vérifier mon dépôt par rapport à la grille d'évaluation**, puis j'ai demandé
+  de corriger ce qui n'allait pas.
+- **J'ai remarqué que le modèle n'avait qu'une seule entrée.** Europa-Park en a deux :
+  l'entrée principale et l'entrée des hôtels, dans le quartier espagnol. J'ai précisé que
+  cette entrée n'est utilisée **que par les clients des hôtels du parc**, donc par peu de
+  visiteurs. C'est ce qui a donné la partie « effet des entrées » (partie 3).
+- **J'ai pointé moi-même la position exacte des deux entrées sur une carte** : l'entrée des
+  hôtels (au nord de l'hôtel Castillo Alcazar) et l'entrée principale (les caisses à côté
+  de la gare EP-Express). La première version les plaçait au centre des zones Spanien et
+  Deutschland d'OpenStreetMap. Avec mes positions, les résultats ont changé, ce qui montre
+  que le modèle est très sensible aux points de départ.
+- **J'ai demandé si le modèle tenait compte des horaires d'ouverture** et du temps passé à
+  attendre. Ce n'est pas le cas : le « 7 attractions par visiteur » vient du réglage de d,
+  pas d'une vraie journée. Je l'ai gardé comme limite plutôt que d'ajouter un « budget
+  temps » avec des durées de tours que je n'ai pas.
+
+**Ce que je n'ai pas vérifié moi-même**
+
+- Je n'ai pas vérifié à la main la correspondance entre les noms anglais (Queue-Times) et
+  allemands (OpenStreetMap), ni les débits trouvés sur les sites de fans.
+- Les catégories des attractions (sensations, famille, enfants, calme) ont été proposées avec
+  l'IA, je ne les ai pas discutées une par une.
