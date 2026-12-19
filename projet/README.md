@@ -37,7 +37,7 @@ Les données sont déjà dans `donnees/`, il n'y a rien à télécharger.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `donnees.py` | Lit l'export OpenStreetMap et construit le graphe des chemins. Associe chaque attraction à son temps d'attente (j'ai fait la correspondance des noms anglais et allemands à la main). Calcule les distances à pied entre attractions avec Dijkstra. |
+| `donnees.py` | Lit l'export OpenStreetMap et construit le graphe des chemins. Associe chaque attraction à son temps d'attente (j'ai fait la correspondance des noms anglais et allemands à la main). Calcule les distances à pied entre attractions avec Dijkstra. Contient aussi la position des deux entrées (principale et hôtels), que j'ai pointées moi-même sur une carte. |
 | `markov.py` | Matrice de transition, PageRank par puissance itérée (avec personnalisation et gestion des puits), PageRank par système linéaire, loi stationnaire, modèle de gravité. |
 | `arbres.py` | Kruskal (avec union-find) et Prim (avec un tas), codés à la main, plus un générateur de graphes aléatoires pour mesurer les temps. |
 | `experiences.py` | Les 8 parties ci-dessous, dans l'ordre. |

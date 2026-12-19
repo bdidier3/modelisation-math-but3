@@ -242,15 +242,6 @@ def charger_attractions(reseau, elements=None):
     return liste, manquantes
 
 
-def zones(elements=None):
-    """Position des zones thématiques (pays) du parc, pour les étiquettes des cartes."""
-    if elements is None:
-        elements = lire_osm()
-    return {e["tags"]["name"]: np.array(en_metres(e["lat"], e["lon"]))
-            for e in elements
-            if e.get("tags", {}).get("attraction") == "theme_area" and e["type"] == "node"}
-
-
 def distances_a_pied(reseau, attractions):
     """Plus court chemin (Dijkstra, scipy) entre chaque paire d'attractions, en mètres."""
     noeuds = [a.noeud for a in attractions]
