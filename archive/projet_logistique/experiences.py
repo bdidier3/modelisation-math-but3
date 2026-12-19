@@ -4,6 +4,8 @@ Lancer : python3 experiences.py
 Chaque partie pose une question, fait la mesure, et affiche ce qu'il faut regarder.
 Les figures sont écrites dans figures/.
 """
+import os
+import sys
 import time
 import numpy as np
 import matplotlib
@@ -17,7 +19,11 @@ from autodiff import gradient, softplus_compose
 from modele import (Logistique, puissance_iteree, plus_petite_valeur_propre,
                     descente, newton)
 
-FIG = "figures/"
+# Chemin absolu : le script marche quel que soit le dossier d'où on le lance.
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "")
+os.makedirs(FIG, exist_ok=True)
+# Sous Windows, la console n'est pas toujours en UTF-8 : sans ça, afficher π ou λ plante.
+sys.stdout.reconfigure(encoding="utf-8")
 LAMBDA = 1e-2                 # régularisation L2 : garantit un minimum unique (voir README)
 rng = np.random.default_rng(0)
 

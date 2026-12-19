@@ -25,10 +25,11 @@ Je pose ensuite 8 questions, une par partie.
 ## Lancer le projet
 
 ```bash
-pip install -r ../requirements.txt
-cd projet
-python3 experiences.py      # environ 1 min 15, les graphiques vont dans figures/
+pip install -r requirements.txt     # depuis la racine du dépôt
+python projet/experiences.py        # environ 1 min 15, les graphiques vont dans projet/figures/
 ```
+
+Le script marche depuis n'importe quel dossier, et sous Windows aussi (fichiers lus en UTF-8).
 
 Les données sont déjà dans `donnees/`, il n'y a rien à télécharger.
 
@@ -102,13 +103,16 @@ plutôt vers ce qui attire et ce qui est proche. J'ai fixé l'attractivité par 
 Mon PageRank redonne celui de networkx à 3,6·10⁻¹² près. Mais la vraie question, c'est :
 **est-ce que ça prédit les attentes ?**
 
-| Modèle | ρ de Spearman avec l'attente réelle |
-|---|---|
-| Catégorie seule (sans aucun plan) | **+0,78** |
-| Plan seul (toutes les attractions aussi attirantes), portée 150 m | **−0,37** |
-| Plan + catégorie, portée 150 m | +0,49 |
-| Plan + catégorie, portée 800 m | +0,69 |
-| Seulement les attractions « sensations » (12), portée 150 m | +0,18 |
+| Modèle | ρ de Spearman avec l'attente réelle | p-value |
+|---|---|---|
+| Catégorie seule (sans aucun plan) | **+0,78** | < 0,001 |
+| Plan seul (toutes les attractions aussi attirantes), portée 150 m | **−0,37** | 0,02 |
+| Plan + catégorie, portée 150 m | +0,49 | 0,002 |
+| Plan + catégorie, portée 800 m | +0,69 | < 0,001 |
+| Seulement les attractions « sensations » (10), portée 150 m | +0,18 | 0,61 (rien) |
+
+La p-value dit à quel point un ρ pareil pourrait arriver par hasard s'il n'y avait aucun
+lien. Avec 38 attractions, en dessous de 0,05 on peut commencer à y croire ; à 0,61, non.
 
 ![pagerank vs attente](figures/2_pagerank_vs_attente.png)
 ![portée](figures/2_portee.png)
@@ -127,7 +131,7 @@ au milieu de la zone Grèce, entourée de grosses attractions, et le modèle la 
 qu'on n'y attend que 2 min.
 
 **Et même à l'intérieur des « sensations »**, la position n'explique presque rien (ρ ≈ 0,2
-sur 12 attractions, ce qui n'est pas significatif).
+sur 10 attractions, ce qui n'est pas significatif).
 
 **Pourquoi le modèle ne peut pas marcher parfaitement** : PageRank estime combien de
 visiteurs **veulent** aller à une attraction (la demande). Mais le temps d'attente, c'est la
@@ -154,7 +158,7 @@ Le vecteur de personnalisation (vu au TP2) dit où les visiteurs « réapparaiss
 
 Les classements « famille » et « sensations » sont presque opposés, et n'ont **aucune**
 attraction en commun dans leur top 10. Le profil « sensations » est celui qui colle le mieux
-aux vraies attentes (ρ = +0,62), et le profil « famille » est même négatif (−0,56). Ça
+aux vraies attentes (ρ = +0,62, p < 0,001), et le profil « famille » est même négatif (−0,56, p < 0,001). Ça
 voudrait dire que **les files d'attente sont surtout faites par les amateurs de sensations**,
 ce qui paraît logique.
 
@@ -178,10 +182,55 @@ plus grosses attentes du parc). C'est la même limite que dans la partie 2 : le 
 connaît pas la « vraie » attractivité de chaque attraction, seulement sa catégorie et sa
 position.
 
-**L'effet de l'entrée** : si tout le monde repart de l'entrée (zone Deutschland) au lieu de
-n'importe où, les 5 attractions les plus proches de l'entrée passent de 9,5 % à 26,5 % de
-la probabilité totale. La position compte donc beaucoup **si les visiteurs ont tous le même
-point de départ**. La partie 5 montre que c'est bien le cas en pratique.
+**L'effet des entrées.** Europa-Park a **deux entrées** : l'entrée principale (au nord, zone
+Deutschland), et l'entrée des hôtels, dans le quartier espagnol (au sud, juste au nord de
+l'hôtel Castillo Alcazar, à 765 m à pied). L'entrée des hôtels n'est utilisée **que par les
+clients des hôtels du parc**, donc par une petite partie des visiteurs. Je ne connais pas
+cette part : je prends 10 % comme hypothèse de référence, et je la fais varier de 0 à 30 %.
+Les visiteurs « réapparaissent » aux entrées (vecteur de personnalisation) au lieu de
+n'importe où.
+
+OpenStreetMap ne contient pas les portes d'entrée. J'ai donc pointé l'entrée des hôtels
+moi-même sur une carte, et je l'ai convertie en latitude/longitude en calant la carte sur
+4 attractions connues (écart de 2 à 4 m après calage).
+
+| Part par l'entrée des hôtels | Masse des 5 attractions près de l'entrée principale | Masse des 5 près de l'entrée des hôtels | ρ avec l'attente |
+|---|---|---|---|
+| (sans entrée : uniforme) | 9,5 % | 10,0 % | +0,49 (p = 0,002) |
+| 0 % (une seule entrée) | 26,5 % | 4,0 % | +0,16 (p = 0,35) |
+| 5 % | 25,4 % | 5,5 % | +0,15 (p = 0,36) |
+| **10 % (référence)** | **24,3 %** | **6,9 %** | **+0,17 (p = 0,30)** |
+| 20 % | 22,1 % | 9,8 % | +0,27 (p = 0,10) |
+| 30 % | 19,9 % | 12,7 % | +0,34 (p = 0,04) |
+
+![entrées](figures/3_entrees.png)
+
+Les 5 attractions près de l'entrée principale sont Volo da Vinci, Jim Knopf, Castello dei
+Medici, Euro-Tower et Dancing Dingie. Près de l'entrée des hôtels : Kolumbusjolle,
+Glückspilz, Alpenexpress Enzian, Tiroler Wildwasserbahn et la grande roue. Dans les deux
+cas, ce sont des attractions calmes, familiales ou pour enfants, où on attend peu.
+
+Ce que j'en retiens :
+
+- **Les entrées comptent beaucoup** : avec une seule entrée, les 5 attractions voisines
+  passent de 9,5 % à 26,5 % de la masse. La partie 5 montre que les visiteurs n'oublient
+  jamais vraiment par où ils sont entrés.
+- **Une seule entrée, c'est le pire modèle** pour prédire les attentes (ρ = +0,16) : il
+  envoie beaucoup de monde vers des attractions calmes, juste parce qu'elles sont près de
+  l'entrée.
+- **Avec ma part de référence (10 %, qui reste une hypothèse), l'entrée des hôtels ne change
+  presque rien** (+0,17, pas significatif). Il faut monter à 20 ou 30 % pour voir
+  un effet, et même là on reste loin du modèle uniforme (+0,49). Je ne choisis pas la part qui
+  donne la meilleure corrélation : ce serait régler le modèle pour coller aux données, comme
+  pour s dans la partie 8.
+- **La position exacte compte.** Dans une première version, j'avais mis l'entrée des hôtels
+  au centre de la zone Spanien d'OpenStreetMap, seulement 69 m plus loin. Les 5 attractions
+  voisines n'étaient plus les mêmes (Atlantica et WODAN au lieu de Glückspilz et
+  Alpenexpress), et le ρ à 10 % passait de +0,17 à +0,24. Le modèle de gravité est très
+  sensible à la position des points de départ, à cause de la portée de 150 m.
+- Comme ces visiteurs sont des clients des hôtels, ils ne ressemblent sûrement pas au
+  visiteur moyen (souvent plusieurs jours, souvent en famille ?). Mon modèle leur donne les
+  mêmes goûts que les autres : c'est une limite.
 
 ### 4. Une attraction tombe en panne
 
@@ -222,8 +271,14 @@ visites de chaque attraction est donné par la matrice N = (I − dP)⁻¹. J'ai
 choses :
 
 - le nombre moyen d'attractions faites vaut 6,667 = 1/(1 − d) ;
-- le PageRank personnalisé depuis l'entrée vaut exactement (1 − d) × le nombre moyen de
-  visites, à 10⁻¹³ près.
+- le PageRank personnalisé depuis les entrées (90 % principale, 10 % hôtels) vaut exactement
+  (1 − d) × le nombre moyen de visites, à 10⁻¹³ près.
+
+Le visiteur n'a pas le même parcours selon son entrée. Venu par l'entrée principale, il fait
+le plus souvent Volo da Vinci (1,19 fois), Swiss Bob Run et Matterhorn-Blitz (0,5 fois).
+Venu par l'entrée des hôtels : Kolumbusjolle (1,11 fois), Glückspilz (0,42) et Alpenexpress
+Enzian (0,34). Le « plus de 1 fois » vient de mon modèle : je fais commencer le visiteur **sur**
+l'attraction la plus proche de l'entrée, donc elle compte toujours comme une visite.
 
 Donc **d = 0,85, ça veut dire « un visiteur fait en moyenne 6,7 attractions »**. Pour un
 vrai visiteur d'Europa-Park, qui fait plutôt une dizaine d'attractions dans la journée
@@ -234,7 +289,9 @@ constante magique, il a un sens concret ici.
 
 | Graphe | λ₂ | Temps pour oublier l'entrée |
 |---|---|---|
-| Attractions (modèle de gravité) | 0,795 | 16 attractions pour être à moins de 1 % de la loi stationnaire |
+| Attractions, départ par l'entrée principale | 0,795 | 16 attractions pour être à moins de 1 % de la loi stationnaire |
+| Attractions, départ par l'entrée des hôtels | 0,795 | 19 attractions |
+| Attractions, départ par les deux entrées (10 % hôtels) | 0,795 | 14 attractions |
 | Chemins (marche au hasard paresseuse) | 0,999972 | environ 36 000 pas, soit **114 km** de marche |
 
 ![mélange](figures/5_melange.png)
@@ -242,6 +299,12 @@ constante magique, il a un sens concret ici.
 Sur le graphe des attractions, la distance à la loi stationnaire diminue exactement comme
 |λ₂|ⁿ : la pente mesurée est ×0,7948 par pas, comme |λ₂| = 0,7948. C'est la puissance
 itérée du TP1, vue autrement : la 2ᵉ valeur propre décide de la vitesse.
+
+λ₂ ne dépend pas du point de départ : les trois courbes ont la même pente. Le départ ne
+change que le **point de départ de la droite**. L'entrée des hôtels est au bord du parc, donc
+plus loin de « l'équilibre », et il faut 19 attractions au lieu de 16. Partir des deux
+entrées à la fois aide un peu (14) : le mélange de départ ressemble déjà plus à la loi
+stationnaire.
 
 **Ce qui est intéressant, c'est de comparer à la vraie vie** : il faut 16 attractions pour
 oublier l'entrée, mais un visiteur n'en fait qu'environ 7 (partie 4). **Un vrai visiteur
@@ -257,7 +320,12 @@ visiteur, qui lui sait où il va.
 
 PageRank, c'est aussi la solution d'un système linéaire : (I − dPᵀ) π = (1 − d) v.
 
-| d | Itérations | Prévu par log(tol)/log(d) | Puissance itérée | spsolve | κ₁(I − dPᵀ) | (1+d)/(1−d) |
+**Attention, le tableau mélange deux graphes** : les itérations et les temps sont mesurés sur
+le **réseau de chemins** (3 328 points, là où la taille compte), et le conditionnement κ₁ est
+calculé sur le **graphe des attractions** (38 points, matrice pleine, donc `np.linalg.cond`
+est possible).
+
+| d | Itérations (chemins) | Prévu par log(tol)/log(d) | Puissance itérée (chemins) | spsolve (chemins) | κ₁(I − dPᵀ) (attractions) | (1+d)/(1−d) |
 |---|---|---|---|---|---|---|
 | 0,5 | 29 | 33 | 0,002 s | 0,009 s | 3,0 | 3,0 |
 | 0,85 | 117 | 142 | 0,008 s | 0,003 s | 12,3 | 12,3 |
@@ -335,13 +403,13 @@ deux colonnes.
 
 **Résultat : le débit fait baisser la corrélation au lieu de l'augmenter.**
 
-| Ce que je compare à l'attente (34 attractions) | ρ de Spearman |
-|---|---|
-| catégorie seule | +0,84 |
-| catégorie / débit | +0,27 |
-| plan + catégorie (π) | +0,52 |
-| plan + catégorie / débit (π / μ) | **0,00** |
-| débit seul (1 / μ) | −0,50 |
+| Ce que je compare à l'attente (34 attractions) | ρ de Spearman | p-value |
+|---|---|---|
+| catégorie seule | +0,81 | < 0,001 |
+| catégorie / débit | +0,27 | 0,13 |
+| plan + catégorie (π) | +0,52 | 0,002 |
+| plan + catégorie / débit (π / μ) | **0,00** | 1,00 |
+| débit seul (1 / μ) | −0,50 | 0,003 |
 
 ![débit](figures/8_debit.png)
 
@@ -404,11 +472,14 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
 2. **La marche au hasard sur les chemins mesure le dessin de la carte**, pas la géographie
    (π = degré / 2m, et le degré dépend du nombre de points mis dans les virages).
 3. **Le d de PageRank a un sens concret** : 1/(1 − d) attractions par visiteur.
-4. **La loi stationnaire décrit un visiteur éternel** : un vrai visiteur fait environ 7
+4. **Les entrées comptent** : une seule entrée donne le pire modèle (ρ = +0,16). L'entrée des
+   hôtels, réservée aux clients des hôtels, ne change presque rien à 10 %, et le
+   résultat est très sensible à sa position exacte.
+5. **La loi stationnaire décrit un visiteur éternel** : un vrai visiteur fait environ 7
    attractions, il en faudrait 16 pour oublier l'entrée.
-5. **Une panne vide le quartier** dans ce modèle, au lieu de le remplir, parce que la chaîne
+6. **Une panne vide le quartier** dans ce modèle, au lieu de le remplir, parce que la chaîne
    n'a pas de mémoire.
-6. **Diviser par le débit n'aide pas**, parce que le parc donne déjà un gros débit aux
+7. **Diviser par le débit n'aide pas**, parce que le parc donne déjà un gros débit aux
    attractions populaires. Il faudrait connaître la vraie demande pour que le débit serve.
 
 ## Limites (ce que je n'ai pas pu faire ou pas vérifié)
@@ -422,8 +493,14 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
   serait de la triche avec seulement 38 attractions.
 - **La portée de 150 m** n'est pas mesurée, et le tableau de la partie 2 montre que le
   résultat en dépend.
-- **L'entrée** est placée à la zone Deutschland d'après OpenStreetMap, c'est à vérifier sur le
-  plan officiel.
+- **L'entrée principale** est placée sur la zone Deutschland d'OpenStreetMap, car l'export ne
+  contient pas les portes. C'est à vérifier sur le plan officiel. L'entrée des hôtels, elle,
+  a été pointée à la main sur une carte (précision de quelques mètres), et la partie 3
+  montre que quelques dizaines de mètres changent déjà les résultats.
+- **La part de visiteurs par l'entrée des hôtels (10 %)** est une hypothèse. Il faudrait la
+  calculer avec le nombre de chambres des hôtels du parc, leur taux de remplissage et la
+  fréquentation du parc. Je montre l'effet de 0 à 30 %. Les clients des hôtels ont aussi les
+  mêmes goûts que les autres dans mon modèle, ce qui est sûrement faux.
 - **38 attractions, c'est peu** : beaucoup de corrélations ne sont pas significatives, et je
   l'indique à chaque fois.
 - **À faire ensuite** : simplifier le graphe des chemins (fusionner les points de degré 2)
@@ -443,7 +520,12 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
 ## Utilisation de l'IA
 
 J'ai utilisé Claude Code (Anthropic) pour m'aider à écrire le code et une première version
-de ce README.
+de ce README. **L'idée de la deuxième entrée (celle des hôtels, dans le quartier espagnol,
+seulement pour les clients des hôtels) vient de moi** : je l'ai demandée après la première
+version, qui n'avait qu'une entrée, et j'ai pointé moi-même sa position exacte sur une carte. Je l'ai aussi utilisé pour une relecture finale par rapport aux consignes
+d'évaluation, qui a corrigé : la lecture des fichiers en UTF-8 (sous Windows, 5 attractions
+n'étaient pas reconnues), les chemins des figures, l'ajout des p-values, et une erreur de
+comptage dans ce README (10 attractions « sensations », pas 12).
 
 **À compléter par moi** : ce que j'ai vérifié moi-même, ce que j'ai changé, ce que j'ai
 compris ou contesté. Par exemple : vérifier la correspondance des noms d'attractions et les

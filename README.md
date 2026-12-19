@@ -22,17 +22,20 @@ pip install -r requirements.txt
 Les TP :
 
 ```bash
-cd tp && python3 tp1_svd.py && python3 tp2_marche_aleatoire.py && python3 tp3_gradient_bifurcation.py
+python tp/tp1_svd.py
+python tp/tp2_marche_aleatoire.py
+python tp/tp3_gradient_bifurcation.py
 ```
 
 Le projet :
 
 ```bash
-cd projet && python3 experiences.py
+python projet/experiences.py
 ```
 
+Les scripts peuvent être lancés depuis n'importe quel dossier (Windows, macOS ou Linux).
 Les graphiques sont enregistrés dans `tp/figures/` et `projet/figures/`.
 
 ## Auteur
 
-Nom, groupe, et les autres membres s'il y en a : *à compléter*.
+Baptiste DIDIER, BUT3 Informatique. Travail **individuel** : j'ai fait seul les TP et le projet.

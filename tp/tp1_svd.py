@@ -4,6 +4,8 @@ Idée centrale : une matrice A = somme de "couches" de rang 1, pondérées par d
 valeurs singulières décroissantes. Garder les k plus grosses couches = meilleure
 approximation de rang k (théorème d'Eckart-Young).
 """
+import os
+import sys
 import time
 import numpy as np
 import matplotlib
@@ -12,7 +14,11 @@ import matplotlib.pyplot as plt
 import matplotlib.cbook as cbook
 from PIL import Image
 
-FIG = "figures/"
+# Chemin absolu : le script marche quel que soit le dossier d'où on le lance.
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "")
+os.makedirs(FIG, exist_ok=True)
+# Sous Windows, la console n'est pas toujours en UTF-8 : sans ça, afficher π ou λ plante.
+sys.stdout.reconfigure(encoding="utf-8")
 
 # ---------------------------------------------------------------- Étape 1
 # Une image en niveaux de gris EST une matrice (lignes x colonnes d'intensités 0..255).

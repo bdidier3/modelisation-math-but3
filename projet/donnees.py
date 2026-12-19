@@ -81,6 +81,24 @@ ATTRACTIONS = {
 # l'entrée du parc. À vérifier sur le plan officiel.
 ZONE_ENTREE = "Deutschland"
 
+# La deuxième entrée : l'entrée des hôtels, dans le quartier espagnol, juste au nord de
+# l'hôtel Castillo Alcazar. Elle n'est utilisée QUE par les clients des hôtels du parc, donc
+# par une petite partie des visiteurs. L'export OpenStreetMap ne contient pas les portes :
+# j'ai pointé l'entrée moi-même sur une carte, puis converti ce point en latitude/longitude
+# en calant la carte sur 4 attractions connues (Snorri Touren, Tiroler Wildwasserbahn,
+# Alpenexpress Enzian, Atlantica SuperSplash : écart de 2 à 4 m après calage).
+ENTREE_HOTELS = (48.261135, 7.722748)       # (latitude, longitude)
+# Part des visiteurs qui entrent par l'entrée des hôtels. Je ne connais pas la vraie
+# valeur : 10 % est une HYPOTHÈSE de référence, et la partie 3 la fait varier de 0 à 30 %.
+PART_HOTELS = 0.10
+
+
+def lire_osm():
+    """Éléments de l'export OpenStreetMap. Lu en UTF-8 : sinon, sous Windows, les noms avec
+    accents ou guillemets (« Glückspilz », « Josefinas ») sont mal lus et ne sont plus reconnus."""
+    with open(os.path.join(DOSSIER, "osm_europapark.json"), encoding="utf-8") as f:
+        return json.load(f)["elements"]
+
 
 def en_metres(lat, lon, lat0=48.265, lon0=7.72):
     """Lat/lon -> mètres (x vers l'est, y vers le nord). Sur 1 km, c'est largement assez précis."""
@@ -138,7 +156,7 @@ def _reperes_visiteurs(elements):
 def charger_reseau(elements=None):
     """Construit le graphe des chemins piétons DANS le parc, et garde la plus grande partie connexe."""
     if elements is None:
-        elements = json.load(open(os.path.join(DOSSIER, "osm_europapark.json")))["elements"]
+        elements = lire_osm()
     contour = _contour_du_parc(elements)
     dedans = Path(contour)
 
@@ -197,9 +215,9 @@ def _position_osm(e):
 def charger_attractions(reseau, elements=None):
     """Associe chaque attraction Queue-Times à sa position OSM, puis au point de chemin le plus proche."""
     if elements is None:
-        elements = json.load(open(os.path.join(DOSSIER, "osm_europapark.json")))["elements"]
+        elements = lire_osm()
     attentes = {}
-    with open(os.path.join(DOSSIER, "attente_moyenne_queue_times.csv")) as f:
+    with open(os.path.join(DOSSIER, "attente_moyenne_queue_times.csv"), encoding="utf-8") as f:
         for ligne in csv.DictReader(f):
             attentes[ligne["attraction"]] = float(ligne["attente_moyenne_min"])
 
@@ -224,7 +242,7 @@ def charger_attractions(reseau, elements=None):
 def zones(elements=None):
     """Position des zones thématiques (pays) du parc, pour les étiquettes des cartes."""
     if elements is None:
-        elements = json.load(open(os.path.join(DOSSIER, "osm_europapark.json")))["elements"]
+        elements = lire_osm()
     return {e["tags"]["name"]: np.array(en_metres(e["lat"], e["lon"]))
             for e in elements
             if e.get("tags", {}).get("attraction") == "theme_area" and e["type"] == "node"}

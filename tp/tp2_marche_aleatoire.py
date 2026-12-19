@@ -4,6 +4,8 @@ Idée centrale : un graphe = une matrice ; une marche aléatoire = multiplier un
 de probabilités par cette matrice, encore et encore. Ça converge vers une distribution
 stationnaire qui ne dépend plus du départ.
 """
+import os
+import sys
 import unicodedata
 import numpy as np
 import matplotlib
@@ -11,7 +13,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 
-FIG = "figures/"
+# Chemin absolu : le script marche quel que soit le dossier d'où on le lance.
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "")
+os.makedirs(FIG, exist_ok=True)
+# Sous Windows, la console n'est pas toujours en UTF-8 : sans ça, afficher π ou λ plante.
+sys.stdout.reconfigure(encoding="utf-8")
 
 # ---------------------------------------------------------------- Étape 1 : graphe -> matrice
 PAGES = ["accueil", "cours", "tp", "exos", "biblio", "contact", "plan"]

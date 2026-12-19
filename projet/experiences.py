@@ -3,6 +3,8 @@ Lancer : python3 experiences.py   (les figures vont dans figures/)
 
 Chaque partie pose une question, fait la mesure, et affiche ce qu'il faut regarder.
 """
+import os
+import sys
 import time
 
 import matplotlib
@@ -17,12 +19,16 @@ from scipy.sparse.linalg import eigsh
 from scipy.stats import kendalltau, spearmanr
 
 from arbres import graphe_aleatoire_plan, kruskal, prim
-from donnees import (ZONE_ENTREE, charger_attractions, charger_debits, charger_reseau,
-                     distances_a_pied, zones)
+from donnees import (ENTREE_HOTELS, PART_HOTELS, ZONE_ENTREE, charger_attractions, charger_debits,
+                     charger_reseau, distances_a_pied, en_metres, zones)
 from markov import (distance_variation_totale, loi_stationnaire, modele_gravite,
                     normaliser_lignes, pagerank, pagerank_systeme)
 
-FIG = "figures/"
+# Chemin absolu : le script marche quel que soit le dossier d'où on le lance.
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "")
+os.makedirs(FIG, exist_ok=True)
+# Sous Windows, la console n'est pas toujours en UTF-8 : sans ça, afficher π ou λ plante.
+sys.stdout.reconfigure(encoding="utf-8")
 COULEURS = {"sensations": "tab:red", "famille": "tab:blue", "enfants": "tab:green", "calme": "tab:gray"}
 
 # Attractivité de chaque catégorie pour un visiteur « moyen ». Valeurs choisies par moi
@@ -36,25 +42,31 @@ def titre(texte):
     print("\n" + "=" * 78 + "\n" + texte + "\n" + "=" * 78)
 
 
+def rho_p(x, y):
+    """ρ de Spearman et sa p-value, écrits ensemble : avec 38 attractions, un ρ seul ne suffit pas."""
+    rho, p = spearmanr(x, y)
+    return f"ρ = {rho:+.3f} (p {'< 0.001' if p < 0.001 else f'= {p:.3f}'})"
+
+
+def depart_entrees(part_hotels=PART_HOTELS, sur_reseau=False):
+    """Où entrent les visiteurs : une loi de probabilité sur les attractions (ou sur les points de chemin).
+
+    (1 - part_hotels) entrent par l'entrée principale, part_hotels par l'entrée des hôtels
+    (seulement les clients des hôtels du parc). part_hotels = 0 redonne l'ancien modèle à une entrée.
+    """
+    principale, hotels = (noeud_entree, noeud_hotels) if sur_reseau else (attr_entree, attr_hotels)
+    v = np.zeros(reseau.n if sur_reseau else n_attr)
+    v[principale] += 1 - part_hotels
+    v[hotels] += part_hotels
+    return v
+
+
 def court(nom):
     return nom.split(" - ")[0].split(" powered")[0].replace("Journey through Morrowland", "").strip()
 
 
 # =============================================================== 0. Les données
-reseau, nb_morceaux = charger_reseau()
-attractions, manquantes = charger_attractions(reseau)
-D = distances_a_pied(reseau, attractions)
-attente = np.array([a.attente for a in attractions])
-categories = [a.categorie for a in attractions]
-noms = [court(a.nom) for a in attractions]
-n_attr = len(attractions)
-attractivite = np.array([ATTRACTIVITE[c] for c in categories])
-pos_zones = zones()
-# L'entrée : le point de chemin et l'attraction les plus proches de la zone Deutschland.
-noeud_entree = int(np.argmin(np.linalg.norm(reseau.xy - pos_zones[ZONE_ENTREE], axis=1)))
-attr_entree = int(np.argmin([np.linalg.norm(a.xy - pos_zones[ZONE_ENTREE]) for a in attractions]))
-
-
+# (chargées dans le bloc __main__ en bas du fichier, pour qu'importer ce module ne lance rien)
 def partie_0():
     titre("0. Les données")
     print(f"réseau de chemins : {reseau.n} points, {len(reseau.aretes)} bouts de chemin, "
@@ -64,7 +76,10 @@ def partie_0():
           f"{max(a.ecart_accroche for a in attractions):.0f} m")
     print(f"distance à pied entre deux attractions : moyenne {D[np.triu_indices(n_attr, 1)].mean():.0f} m, "
           f"max {D.max():.0f} m")
-    print(f"attraction la plus proche de l'entrée ({ZONE_ENTREE}) : {noms[attr_entree]}")
+    print(f"attraction la plus proche de l'entrée principale ({ZONE_ENTREE}) : {noms[attr_entree]}")
+    print(f"attraction la plus proche de l'entrée des hôtels (quartier espagnol) : {noms[attr_hotels]} "
+          f"| {D[attr_entree, attr_hotels]:.0f} m à pied entre les deux | "
+          f"part des visiteurs par l'entrée des hôtels (hypothèse) : {PART_HOTELS:.0%}")
 
 
 # =============================================================== 1. Le plan tout seul
@@ -126,8 +141,8 @@ def partie_2():
     ref = nx.pagerank(G, alpha=AMORTISSEMENT, tol=1e-12, max_iter=1000)
     print(f"mon PageRank : {k} itérations | écart avec networkx {max(abs(ref[i] - pi[i]) for i in range(n_attr)):.1e}")
 
-    print(f"\nSpearman avec l'attente réelle (38 attractions) :")
-    print(f"  catégorie seule (sans plan)          : ρ = {spearmanr(attractivite, attente)[0]:+.3f}")
+    print(f"\nSpearman avec l'attente réelle ({n_attr} attractions) :")
+    print(f"  catégorie seule (sans plan)          : {rho_p(attractivite, attente)}")
     print("   portée (m) | plan seul (attractivité = 1) | plan + catégorie | dans « sensations » seulement")
     sens = np.array([c == "sensations" for c in categories])
     lignes = []
@@ -136,9 +151,13 @@ def partie_2():
         pi_tout, _ = pagerank(modele_gravite(D, attractivite, portee), AMORTISSEMENT)
         r_geo = spearmanr(pi_geo, attente)[0] if np.ptp(pi_geo) > 1e-12 else np.nan
         r_tout = spearmanr(pi_tout, attente)[0]
-        r_sens = spearmanr(pi_tout[sens], attente[sens])[0]
+        # À portée infinie, toutes les « sensations » ont le même π : corrélation non définie.
+        r_sens = spearmanr(pi_tout[sens], attente[sens])[0] if np.ptp(pi_tout[sens]) > 1e-12 else np.nan
         lignes.append((portee, r_geo, r_tout, r_sens))
         print(f"   {portee:>9} | {r_geo:+28.3f} | {r_tout:+16.3f} | {r_sens:+.3f}")
+    pi_geo, _ = pagerank(modele_gravite(D, np.ones(n_attr), PORTEE), AMORTISSEMENT)
+    print(f"  à portée {PORTEE:.0f} m : plan seul {rho_p(pi_geo, attente)} | plan + catégorie {rho_p(pi, attente)} "
+          f"| « sensations » seules ({sens.sum()}) {rho_p(pi[sens], attente[sens])}")
 
     print("\nclassement (portée 150 m) :   rang PageRank | rang attente réelle")
     ordre_pi = np.argsort(-pi)
@@ -194,15 +213,39 @@ def partie_3():
         commun = len(set(np.argsort(-resultats[p1])[:10]) & set(np.argsort(-resultats[p2])[:10]))
         print(f"{p1:10s} vs {p2:10s}: τ de Kendall = {tau:+.2f}, top 10 en commun = {commun}/10")
     for profil, pi in resultats.items():
-        print(f"{profil:11s}: Spearman avec l'attente réelle = {spearmanr(pi, attente)[0]:+.3f}")
+        print(f"{profil:11s}: Spearman avec l'attente réelle {rho_p(pi, attente)}")
 
-    # Effet de la position seule : même attractivité pour tout le monde, mais tout le monde entre par l'entrée.
-    entree = np.zeros(n_attr); entree[attr_entree] = 1
-    pi_entree, _ = pagerank(modele_gravite(D, attractivite, PORTEE), AMORTISSEMENT, perso=entree)
-    pi_unif, _ = pagerank(modele_gravite(D, attractivite, PORTEE), AMORTISSEMENT)
-    proche = np.argsort(D[attr_entree])[:5]
-    print(f"\nsi tout le monde repart de l'entrée : les 5 attractions les plus proches de l'entrée "
-          f"passent de {pi_unif[proche].sum():.3f} à {pi_entree[proche].sum():.3f} de la masse totale")
+    # Effet des entrées : même attractivité pour tout le monde, mais les visiteurs (ré)apparaissent
+    # aux entrées au lieu de n'importe où. Deux entrées : la principale (presque tout le monde) et
+    # celle des hôtels, dans le quartier espagnol (seulement les clients des hôtels du parc).
+    P_moyen = modele_gravite(D, attractivite, PORTEE)
+    pi_unif, _ = pagerank(P_moyen, AMORTISSEMENT)
+    proche_p = np.argsort(D[attr_entree])[:5]
+    proche_h = np.argsort(D[attr_hotels])[:5]
+    print(f"\n5 attractions les plus proches de l'entrée principale : {', '.join(noms[i] for i in proche_p)}")
+    print(f"5 attractions les plus proches de l'entrée des hôtels  : {', '.join(noms[i] for i in proche_h)}")
+    print("   part par l'entrée des hôtels | masse près de l'entrée principale | près de l'entrée des hôtels "
+          "| Spearman avec l'attente")
+    print(f"   {'(sans entrée, uniforme)':>28s} | {pi_unif[proche_p].sum():33.3f} | {pi_unif[proche_h].sum():27.3f} "
+          f"| {rho_p(pi_unif, attente)}")
+    parts = [0.0, 0.05, 0.10, 0.20, 0.30]
+    masses_p, masses_h = [], []
+    for h in parts:
+        pi_h, _ = pagerank(P_moyen, AMORTISSEMENT, perso=depart_entrees(h))
+        masses_p.append(pi_h[proche_p].sum()); masses_h.append(pi_h[proche_h].sum())
+        print(f"   {h:28.0%} | {masses_p[-1]:33.3f} | {masses_h[-1]:27.3f} | {rho_p(pi_h, attente)}")
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    x = 100 * np.array(parts)
+    ax.plot(x, masses_p, "o-", color="tab:blue", label="5 attractions près de l'entrée principale")
+    ax.plot(x, masses_h, "s-", color="tab:orange", label="5 attractions près de l'entrée des hôtels")
+    ax.axhline(pi_unif[proche_p].sum(), color="tab:blue", ls=":", label="sans entrée (uniforme)")
+    ax.axhline(pi_unif[proche_h].sum(), color="tab:orange", ls=":")
+    ax.axvline(100 * PART_HOTELS, color="0.6", ls="--", lw=0.8)
+    ax.set_xlabel("part des visiteurs qui entrent par l'entrée des hôtels (%)")
+    ax.set_ylabel("part de la masse de PageRank"); ax.legend(fontsize=8)
+    ax.set_title("Deux entrées : qui profite des clients des hôtels ?")
+    plt.tight_layout(); plt.savefig(FIG + "3_entrees.png", dpi=120); plt.close()
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 5), sharex=True)
     for ax, (profil, pi) in zip(axes, resultats.items()):
@@ -249,14 +292,19 @@ def partie_4(P, pi):
           f"{masses[30]:.3f} après 30")
 
     # Chaîne absorbante : à chaque pas, le visiteur quitte le parc avec probabilité 1 - d.
-    # Nombre moyen de visites de chaque attraction en partant de l'entrée : ligne de N = (I - dP)⁻¹.
-    entree = np.zeros(n_attr); entree[attr_entree] = 1
+    # Nombre moyen de visites de chaque attraction en partant des entrées : depart @ N, N = (I - dP)⁻¹.
+    entree = depart_entrees()
     N = np.linalg.inv(np.eye(n_attr) - AMORTISSEMENT * P)
     visites = entree @ N
     ppr, _ = pagerank(P, AMORTISSEMENT, perso=entree)
     print(f"\nnombre moyen d'attractions faites avant de partir : {visites.sum():.3f} "
           f"(théorie 1/(1-d) = {1 / (1 - AMORTISSEMENT):.3f})")
-    print(f"PageRank personnalisé (entrée) = (1-d) × visites ? écart max {np.abs(ppr - (1 - AMORTISSEMENT) * visites).max():.1e}")
+    print(f"PageRank personnalisé (entrées) = (1-d) × visites ? écart max {np.abs(ppr - (1 - AMORTISSEMENT) * visites).max():.1e}")
+    for libelle, h in [("entrée principale", 0.0), ("entrée des hôtels", 1.0)]:
+        vis = depart_entrees(h) @ N
+        top = np.argsort(-vis)[:3]
+        print(f"   un visiteur venu par l'{libelle} fait le plus souvent : "
+              + ", ".join(f"{noms[i]} ({vis[i]:.2f} fois)" for i in top))
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ordre = [i for i in np.argsort(-np.nan_to_num(gain, nan=-9)) if i != panne]
@@ -274,14 +322,19 @@ def partie_5(P_gravite):
     modules = np.sort(np.abs(valeurs))[::-1]
     lam2 = modules[1]
     pi_stat, _ = loi_stationnaire(P_gravite, paresseuse=False)
-    v = np.zeros(n_attr); v[attr_entree] = 1
-    tv = []
-    for _ in range(40):
-        tv.append(distance_variation_totale(v, pi_stat)); v = v @ P_gravite
-    pas_tv = next(n for n, x in enumerate(tv) if x < 0.01)
-    print(f"attractions : λ1 = {modules[0]:.6f}, |λ2| = {lam2:.4f}")
-    print(f"   distance à la loi stationnaire depuis l'entrée < 1 % après {pas_tv} attractions "
-          f"(prévision log(0.01)/log|λ2| ≈ {np.log(0.01) / np.log(lam2):.1f})")
+    print(f"attractions : λ1 = {modules[0]:.6f}, |λ2| = {lam2:.4f} "
+          f"(prévision log(0.01)/log|λ2| ≈ {np.log(0.01) / np.log(lam2):.1f} attractions)")
+    courbes = {}
+    for libelle, h in [("entrée principale", 0.0), ("entrée des hôtels", 1.0),
+                       (f"les deux ({PART_HOTELS:.0%} hôtels)", PART_HOTELS)]:
+        v = depart_entrees(h)
+        courbe = []
+        for _ in range(40):
+            courbe.append(distance_variation_totale(v, pi_stat)); v = v @ P_gravite
+        courbes[libelle] = courbe
+        pas = next(n for n, x in enumerate(courbe) if x < 0.01)
+        print(f"   départ par {libelle:26s} : distance à la loi stationnaire < 1 % après {pas} attractions")
+    tv = courbes[f"les deux ({PART_HOTELS:.0%} hôtels)"]
     pente = np.polyfit(np.arange(10, 30), np.log(tv[10:30]), 1)[0]
     print(f"   décroissance mesurée par pas : ×{np.exp(pente):.4f}  (|λ2| = {lam2:.4f})")
 
@@ -299,22 +352,24 @@ def partie_5(P_gravite):
 
     P = normaliser_lignes(A)
     pi_res = deg / deg.sum()
-    v = np.zeros(reseau.n); v[noeud_entree] = 1
+    v = depart_entrees(sur_reseau=True)
     tv_res, n_points = [], []
     for n in range(1, 400_001):
         v = 0.5 * (v + P.T @ v)
         if n % 2000 == 0:
             tv_res.append(distance_variation_totale(v, pi_res)); n_points.append(n)
-    print(f"   distance à la loi stationnaire depuis l'entrée : {tv_res[0]:.2f} après 2 000 pas, "
+    print(f"   distance à la loi stationnaire depuis les entrées : {tv_res[0]:.2f} après 2 000 pas, "
           f"{tv_res[49]:.2f} après 100 000, {tv_res[-1]:.2f} après 400 000")
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    axes[0].semilogy(tv, "o-", ms=3, label="mesuré")
+    for libelle, courbe in courbes.items():
+        axes[0].semilogy(courbe, "o-", ms=3, label=f"depuis {libelle}")
     axes[0].semilogy(np.arange(40), tv[5] * lam2 ** (np.arange(40) - 5), "k--", label="|λ2|ⁿ")
     axes[0].set_xlabel("nombre d'attractions faites"); axes[0].set_ylabel("distance à la loi stationnaire")
     axes[0].set_title("graphe des attractions"); axes[0].legend()
     axes[1].semilogy(n_points, tv_res, "-", label="mesuré")
     axes[1].semilogy(n_points, tv_res[0] * lam2_paresseux ** (np.array(n_points) - n_points[0]), "k--", label="λ2ⁿ")
+    axes[1].xaxis.set_major_formatter(lambda x, _: f"{x / 1000:.0f}k")   # 100k au lieu de 100000 (illisible)
     axes[1].set_xlabel("pas sur les chemins"); axes[1].set_title("réseau de chemins (marche paresseuse)")
     axes[1].legend(); plt.tight_layout(); plt.savefig(FIG + "5_melange.png", dpi=120); plt.close()
 
@@ -418,11 +473,11 @@ def partie_8(pi):
     pi_cat, _ = pagerank(modele_gravite(D, attractivite, np.inf), AMORTISSEMENT)   # catégorie sans le plan
     a, m = attente[ok], mu[ok]
     print(f"\nSpearman avec l'attente réelle ({ok.sum()} attractions) :")
-    print(f"  débit seul (1/μ)                        : ρ = {spearmanr(1 / m, a)[0]:+.3f}")
-    print(f"  catégorie seule (π sans plan)           : ρ = {spearmanr(pi_cat[ok], a)[0]:+.3f}")
-    print(f"  catégorie / débit                       : ρ = {spearmanr(pi_cat[ok] / m, a)[0]:+.3f}")
-    print(f"  plan + catégorie (π, portée 150 m)      : ρ = {spearmanr(pi[ok], a)[0]:+.3f}")
-    print(f"  plan + catégorie / débit (π / μ)        : ρ = {spearmanr(pi[ok] / m, a)[0]:+.3f}")
+    print(f"  débit seul (1/μ)                        : {rho_p(1 / m, a)}")
+    print(f"  catégorie seule (π sans plan)           : {rho_p(pi_cat[ok], a)}")
+    print(f"  catégorie / débit                       : {rho_p(pi_cat[ok] / m, a)}")
+    print(f"  plan + catégorie (π, portée 150 m)      : {rho_p(pi[ok], a)}")
+    print(f"  plan + catégorie / débit (π / μ)        : {rho_p(pi[ok] / m, a)}")
     deux = ok & ~np.isnan(mu_wiki)
     print(f"  même chose avec les débits Wikipédia ({deux.sum()} attr.) : π/μ donne "
           f"{spearmanr(pi[deux] / mu_wiki[deux], attente[deux])[0]:+.3f}, "
@@ -435,7 +490,7 @@ def partie_8(pi):
         sel = np.array([categories[i] == c for i in np.where(ok)[0]])
         print(f"  {c:11s} | {sel.sum():2d} | {m[sel].mean():8.0f}    | {a[sel].mean():5.1f} min")
     sens = np.array([categories[i] == "sensations" for i in np.where(ok)[0]])
-    print(f"  dans les « sensations » seules ({sens.sum()}) : Spearman(1/μ, attente) = {spearmanr(1 / m[sens], a[sens])[0]:+.3f}")
+    print(f"  dans les « sensations » seules ({sens.sum()}) : Spearman(1/μ, attente) {rho_p(1 / m[sens], a[sens])}")
     print("\nρ de Spearman de π / μ^β avec l'attente, si les « sensations » attirent s fois plus que les « enfants » :")
     poids_s = [4, 10, 30, 100]
     print("   β    | " + " | ".join(f"s = {w:3d}" for w in poids_s))
@@ -479,6 +534,24 @@ def partie_8(pi):
 
 
 if __name__ == "__main__":
+    # Les données (variables globales utilisées par toutes les parties).
+    reseau, nb_morceaux = charger_reseau()
+    attractions, manquantes = charger_attractions(reseau)
+    D = distances_a_pied(reseau, attractions)
+    attente = np.array([a.attente for a in attractions])
+    categories = [a.categorie for a in attractions]
+    noms = [court(a.nom) for a in attractions]
+    n_attr = len(attractions)
+    attractivite = np.array([ATTRACTIVITE[c] for c in categories])
+    pos_zones = zones()
+    # L'entrée : le point de chemin et l'attraction les plus proches de la zone Deutschland.
+    noeud_entree = int(np.argmin(np.linalg.norm(reseau.xy - pos_zones[ZONE_ENTREE], axis=1)))
+    attr_entree = int(np.argmin([np.linalg.norm(a.xy - pos_zones[ZONE_ENTREE]) for a in attractions]))
+    # L'entrée des hôtels (quartier espagnol), réservée aux clients des hôtels du parc.
+    pos_hotels = np.array(en_metres(*ENTREE_HOTELS))
+    noeud_hotels = int(np.argmin(np.linalg.norm(reseau.xy - pos_hotels, axis=1)))
+    attr_hotels = int(np.argmin([np.linalg.norm(a.xy - pos_hotels) for a in attractions]))
+
     partie_0()
     partie_1()
     P_gravite, pi_gravite = partie_2()

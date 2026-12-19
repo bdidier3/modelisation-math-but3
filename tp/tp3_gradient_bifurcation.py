@@ -4,6 +4,8 @@ Idée centrale : (1) une dérivée numérique est toujours imprécise ; (2) les 
 donnent la dérivée EXACTE ; (3) on s'en sert pour la descente de gradient ; (4) un pas trop
 grand fait diverger ; (5) entre les deux, la descente peut osciller puis devenir chaotique.
 """
+import os
+import sys
 import math
 import numpy as np
 import matplotlib
@@ -11,7 +13,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import minimize
 
-FIG = "figures/"
+# Chemin absolu : le script marche quel que soit le dossier d'où on le lance.
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "")
+os.makedirs(FIG, exist_ok=True)
+# Sous Windows, la console n'est pas toujours en UTF-8 : sans ça, afficher π ou λ plante.
+sys.stdout.reconfigure(encoding="utf-8")
 
 # ---------------------------------------------------------------- Étape 1 : différences finies
 def f(x): return math.exp(math.sin(x))
