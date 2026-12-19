@@ -491,7 +491,8 @@ attraction (par exemple avec des comptages de visiteurs), et le parc a déjà ad
   places restent vides (surtout sur les attractions aquatiques), et il en manque 4 sur 38.
 - **Les attentes Queue-Times sont des moyennes sur toutes les années**, été et hiver
   mélangés. Voltron (ouverte en 2024) n'a pas le même historique que Silver Star (2002).
-- **Les catégories et l'attractivité sont choisies par moi.** Un autre choix donnerait
+- **Les catégories et l'attractivité sont des choix.** Les catégories ont été proposées avec
+  l'IA, et j'en ai changé certaines moi-même. Un autre choix donnerait
   d'autres chiffres. Je n'ai pas essayé de les « régler » pour coller aux attentes, ce qui
   serait de la triche avec seulement 38 attractions.
 - **La portée de 150 m** n'est pas mesurée, et le tableau de la partie 2 montre que le
@@ -550,6 +551,11 @@ qui a fait quoi.
   de la gare EP-Express). La première version les plaçait au centre des zones Spanien et
   Deutschland d'OpenStreetMap. Avec mes positions, les résultats ont changé, ce qui montre
   que le modèle est très sensible aux points de départ.
+- **J'ai fait à la main la correspondance entre les noms d'attractions** anglais
+  (Queue-Times) et allemands (OpenStreetMap), par exemple « Swiss Bob Run » =
+  « Schweizer Bobbahn ».
+- **Les catégories des attractions** (sensations, famille, enfants, calme) ont été proposées
+  avec l'IA, et **j'en ai changé certaines moi-même**.
 - **J'ai demandé si le modèle tenait compte des horaires d'ouverture** et du temps passé à
   attendre. Ce n'est pas le cas : le « 7 attractions par visiteur » vient du réglage de d,
   pas d'une vraie journée. Je l'ai gardé comme limite plutôt que d'ajouter un « budget
@@ -557,7 +563,4 @@ qui a fait quoi.
 
 **Ce que je n'ai pas vérifié moi-même**
 
-- Je n'ai pas vérifié à la main la correspondance entre les noms anglais (Queue-Times) et
-  allemands (OpenStreetMap), ni les débits trouvés sur les sites de fans.
-- Les catégories des attractions (sensations, famille, enfants, calme) ont été proposées avec
-  l'IA, je ne les ai pas discutées une par une.
+- Je n'ai pas vérifié à la main les débits trouvés sur les sites de fans.

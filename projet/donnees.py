@@ -32,8 +32,9 @@ ACCES_INTERDITS = {"private", "no", "emergency", "permit"}
 RAYON_VISITEURS = 120.0
 
 # Correspondance faite À LA MAIN entre les noms Queue-Times (anglais) et OpenStreetMap
-# (allemand), avec une catégorie que j'ai choisie moi-même. C'est un choix discutable :
-# voir le README, partie « limites ».
+# (allemand), avec une catégorie pour chaque attraction. Les catégories ont été proposées
+# avec l'IA, et j'en ai changé certaines moi-même. C'est un choix discutable : voir le
+# README, partie « limites ».
 #   nom Queue-Times : (noms possibles dans OSM, catégorie)
 ATTRACTIONS = {
     "Voltron Nevera powered by Rimac": (["Voltron Nevera"], "sensations"),
