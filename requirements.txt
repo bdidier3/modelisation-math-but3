@@ -3,5 +3,3 @@ scipy
 matplotlib
 networkx
 pillow
-# seulement pour archive/projet_logistique (chargement des données et comparaison) :
-scikit-learn
